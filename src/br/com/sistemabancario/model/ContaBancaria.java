@@ -48,4 +48,55 @@ public abstract class ContaBancaria {
             this.saldo += valor;
             
         }
+
+        public boolean podeSacar(double valor) {
+            return saldo >= valor;
+        }
+
+        public void sacar(double valor) {
+            if(!ativa) {
+                throw new IllegalStateException("Conta deve estar ativa!");
+            }
+            if(valor <= 0 || !Double.isFinite(valor)){
+                throw new IllegalArgumentException("o valor deve ser maior que 0 e finito");
+            }
+            if(!podeSacar(valor)){
+                throw new IllegalStateException("saldo insuficiente");
+            }
+            
+            this.saldo -= valor;
+        }
+
+        public void transferir(ContaBancaria destino, double valor) {
+            if(destino == null){
+                throw new IllegalArgumentException("conta destino nao pode ser nula");
+            }
+            if(!destino.isAtiva()){
+                throw new IllegalStateException("Conta de destino deve estar ativa");
+            }
+            if(destino .getNumeroConta().equals(this.getNumeroConta())){
+                throw new IllegalArgumentException("nao pode transferir para a mesma conta");
+            }
+            this.sacar(valor);
+            destino.depositar(valor);
+        }
+
+        public void ativarConta() {
+            if(ativa) {
+                throw new IllegalStateException("Conta ja esta ativa");
+            }
+            this.ativa = true;
+        }
+
+        public void desativarConta() {
+            if(!ativa) {
+                throw new IllegalStateException("Conta ja esta inativa");
+            }
+            if(saldo != 0) {
+                throw new IllegalStateException("Conta nao pode ser inativada, ainda possui saldo.");
+            }
+            this.ativa = false;
+        }
+
+        public abstract double calcularRendimento();
 }
