@@ -1,6 +1,8 @@
 package br.com.sistemabancario.model;
 
-public abstract class ContaBancaria {
+import br.com.sistemabancario.interfaces.OperacoesBancarias;
+
+public abstract class ContaBancaria implements OperacoesBancarias{
 
         private String numeroConta;
         private Cliente titular;
@@ -38,6 +40,7 @@ public abstract class ContaBancaria {
             return ativa;
         }
 
+        @Override
         public void depositar(double valor) {
             if(!ativa){
                 throw new IllegalStateException("Conta deve estar ativa");
@@ -53,6 +56,7 @@ public abstract class ContaBancaria {
             return saldo >= valor;
         }
 
+        @Override
         public void sacar(double valor) {
             if(!ativa) {
                 throw new IllegalStateException("Conta deve estar ativa!");
@@ -67,6 +71,7 @@ public abstract class ContaBancaria {
             this.saldo -= valor;
         }
 
+        @Override
         public void transferir(ContaBancaria destino, double valor) {
             if(destino == null){
                 throw new IllegalArgumentException("conta destino nao pode ser nula");
