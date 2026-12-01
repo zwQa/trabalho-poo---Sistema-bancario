@@ -1,0 +1,102 @@
+package br.com.sistemabancario.model;
+
+public abstract class ContaBancaria {
+
+        private String numeroConta;
+        private Cliente titular;
+        private double saldo;
+        private boolean ativa;
+
+        //Construtores
+        public ContaBancaria(String numeroConta, Cliente titular) {
+            if (numeroConta == null || numeroConta.trim().isEmpty()){
+                throw new IllegalArgumentException("Numero da conta nao pode estar vazia!");
+            }
+            if (titular == null) {
+                throw new IllegalArgumentException("titular nao pode ser nulo");
+            }
+            this.numeroConta = numeroConta;
+            this.titular = titular;
+            saldo = 0.0;
+            ativa = true;
+        }
+    
+        //getters
+        public String getNumeroConta()  {
+            return numeroConta;
+        }
+
+        public Cliente getTitular() {
+            return titular;
+        }
+
+        public double getSaldo() {
+            return saldo;
+        }
+
+        public boolean isAtiva() {
+            return ativa;
+        }
+
+        public void depositar(double valor) {
+            if(!ativa){
+                throw new IllegalStateException("Conta deve estar ativa");
+            }
+            if(valor <= 0 || !Double.isFinite(valor)) {
+                throw new IllegalArgumentException("o valor deve ser maior que 0 e finito");
+            }
+            this.saldo += valor;
+            
+        }
+
+        public boolean podeSacar(double valor) {
+            return saldo >= valor;
+        }
+
+        public void sacar(double valor) {
+            if(!ativa) {
+                throw new IllegalStateException("Conta deve estar ativa!");
+            }
+            if(valor <= 0 || !Double.isFinite(valor)){
+                throw new IllegalArgumentException("o valor deve ser maior que 0 e finito");
+            }
+            if(!podeSacar(valor)){
+                throw new IllegalStateException("saldo insuficiente");
+            }
+            
+            this.saldo -= valor;
+        }
+
+        public void transferir(ContaBancaria destino, double valor) {
+            if(destino == null){
+                throw new IllegalArgumentException("conta destino nao pode ser nula");
+            }
+            if(!destino.isAtiva()){
+                throw new IllegalStateException("Conta de destino deve estar ativa");
+            }
+            if(destino .getNumeroConta().equals(this.getNumeroConta())){
+                throw new IllegalArgumentException("nao pode transferir para a mesma conta");
+            }
+            this.sacar(valor);
+            destino.depositar(valor);
+        }
+
+        public void ativarConta() {
+            if(ativa) {
+                throw new IllegalStateException("Conta ja esta ativa");
+            }
+            this.ativa = true;
+        }
+
+        public void desativarConta() {
+            if(!ativa) {
+                throw new IllegalStateException("Conta ja esta inativa");
+            }
+            if(saldo != 0) {
+                throw new IllegalStateException("Conta nao pode ser inativada, ainda possui saldo.");
+            }
+            this.ativa = false;
+        }
+
+        public abstract double calcularRendimento();
+}
