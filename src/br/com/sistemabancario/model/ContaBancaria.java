@@ -1,6 +1,8 @@
 package br.com.sistemabancario.model;
 
 import br.com.sistemabancario.interfaces.OperacoesBancarias;
+import java.util.List;
+import java.util.ArrayList;
 
 public abstract class ContaBancaria implements OperacoesBancarias{
 
@@ -8,6 +10,7 @@ public abstract class ContaBancaria implements OperacoesBancarias{
         private Cliente titular;
         private double saldo;
         private boolean ativa;
+        private List<Transacao> historicoTransacoes;
 
         //Construtores
         public ContaBancaria(String numeroConta, Cliente titular) {
@@ -19,6 +22,7 @@ public abstract class ContaBancaria implements OperacoesBancarias{
             }
             this.numeroConta = numeroConta;
             this.titular = titular;
+            this.historicoTransacoes = new ArrayList<>();
             saldo = 0.0;
             ativa = true;
         }
@@ -40,16 +44,27 @@ public abstract class ContaBancaria implements OperacoesBancarias{
             return ativa;
         }
 
+        public List<Transacao> getHistoricoTransacoes() {
+            return List.copyOf(historicoTransacoes);
+        }
+
         @Override
         public void depositar(double valor) {
+            depositar(valor, "deposito", "Deposito realizado");
+        }
+
+        protected void depositar(double valor, String tipo, String descricao) {
             if(!ativa){
                 throw new IllegalStateException("Conta deve estar ativa");
             }
+
             if(valor <= 0 || !Double.isFinite(valor)) {
                 throw new IllegalArgumentException("o valor deve ser maior que 0 e finito");
             }
+
             this.saldo += valor;
-            
+
+            registrarTransacao(tipo, valor, descricao);
         }
 
         public boolean podeSacar(double valor) {
@@ -58,6 +73,10 @@ public abstract class ContaBancaria implements OperacoesBancarias{
 
         @Override
         public void sacar(double valor) {
+            sacar(valor, "saque", "Saque realizado");
+        }
+
+        private void sacar(double valor, String tipo, String descricao) {
             if(!ativa) {
                 throw new IllegalStateException("Conta deve estar ativa!");
             }
@@ -69,7 +88,9 @@ public abstract class ContaBancaria implements OperacoesBancarias{
             }
             
             this.saldo -= valor;
-        }
+
+            registrarTransacao(tipo, valor, descricao);
+        } 
 
         @Override
         public void transferir(ContaBancaria destino, double valor) {
@@ -82,8 +103,12 @@ public abstract class ContaBancaria implements OperacoesBancarias{
             if(destino .getNumeroConta().equals(this.getNumeroConta())){
                 throw new IllegalArgumentException("nao pode transferir para a mesma conta");
             }
-            this.sacar(valor);
-            destino.depositar(valor);
+            this.sacar(
+                valor, "transferencia", "Transferencia para conta: " + destino.getNumeroConta()
+            );
+            destino.depositar(
+                valor, "transferencia", "Transferencia recebida da conta: " + this.getNumeroConta()
+            );
         }
 
         public void ativarConta() {
@@ -104,4 +129,9 @@ public abstract class ContaBancaria implements OperacoesBancarias{
         }
 
         public abstract double calcularRendimento();
+
+        private void registrarTransacao(String tipo, double valor, String descricao) {
+            Transacao transacao = new Transacao(tipo, valor, descricao);
+            historicoTransacoes.add(transacao);
+        }
 }
