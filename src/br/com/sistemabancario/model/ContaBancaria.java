@@ -3,6 +3,9 @@ package br.com.sistemabancario.model;
 import br.com.sistemabancario.interfaces.OperacoesBancarias;
 import java.util.List;
 import java.util.ArrayList;
+import br.com.sistemabancario.interfaces.EstrategiaTarifa;
+import br.com.sistemabancario.strategy.TarifaPadrao;
+import br.com.sistemabancario.strategy.TarifaPremium;
 
 public abstract class ContaBancaria implements OperacoesBancarias{
 
@@ -11,6 +14,7 @@ public abstract class ContaBancaria implements OperacoesBancarias{
         private double saldo;
         private boolean ativa;
         private List<Transacao> historicoTransacoes;
+        private final EstrategiaTarifa estrategiaTarifa;
 
         //Construtores
         public ContaBancaria(String numeroConta, Cliente titular) {
@@ -25,6 +29,12 @@ public abstract class ContaBancaria implements OperacoesBancarias{
             this.historicoTransacoes = new ArrayList<>();
             saldo = 0.0;
             ativa = true;
+
+            if (titular instanceof ClientePremium premiumv ) {
+                this.estrategiaTarifa = new TarifaPremium(premiumv.getDescontoTarifa());
+            } else {
+                this.estrategiaTarifa = new TarifaPadrao();
+            }
         }
     
         //getters
@@ -133,5 +143,9 @@ public abstract class ContaBancaria implements OperacoesBancarias{
         private void registrarTransacao(String tipo, double valor, String descricao) {
             Transacao transacao = new Transacao(tipo, valor, descricao);
             historicoTransacoes.add(transacao);
+        }
+
+        public double calcularTarifa(double valor) {
+            return estrategiaTarifa.calcularTarifa(valor);
         }
 }
