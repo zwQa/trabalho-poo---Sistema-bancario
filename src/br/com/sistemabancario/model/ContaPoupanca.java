@@ -32,7 +32,11 @@ public class ContaPoupanca extends ContaBancaria {
             double rendimento = calcularRendimento();
 
             if (rendimento > 0) {
-                depositar(rendimento);
+                depositar(
+                    rendimento,
+                    "rendimento",
+                    "Rendimento aplicado na conta poupança"
+                );
             }
         }
         
