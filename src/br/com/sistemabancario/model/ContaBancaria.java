@@ -113,12 +113,30 @@ public abstract class ContaBancaria implements OperacoesBancarias{
             if(destino .getNumeroConta().equals(this.getNumeroConta())){
                 throw new IllegalArgumentException("nao pode transferir para a mesma conta");
             }
+
+            double tarifa = calcularTarifa(valor);
+            double valorTotal = valor + tarifa;
+
+            if (!Double.isFinite(valorTotal)) {
+                throw new IllegalArgumentException("valor total invalido");
+            }
+
+            if (!podeSacar(valorTotal)) {
+                throw new IllegalStateException("saldo insuficiente para transferencia e tarifa");
+            }
+
             this.sacar(
                 valor, "transferencia", "Transferencia para conta: " + destino.getNumeroConta()
             );
             destino.depositar(
                 valor, "transferencia", "Transferencia recebida da conta: " + this.getNumeroConta()
             );
+
+            if (tarifa > 0) {
+                this.sacar(
+                    tarifa, "tarifa", "Tarifa de transferencia para conta: " + destino.getNumeroConta()
+                );
+            }
         }
 
         public void ativarConta() {
