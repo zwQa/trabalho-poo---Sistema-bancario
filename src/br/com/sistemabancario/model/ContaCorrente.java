@@ -13,7 +13,7 @@ public class ContaCorrente extends ContaBancaria {
             this(numeroConta, titular, 500.00);
         }
 
-        public double getLimeteCredito() {
+        public double getLimiteCredito() {
             return limiteCredito;
         }
 
